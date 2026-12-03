@@ -41,7 +41,7 @@ EchoAction echo_process(ClientTable *table, uint32_t ip, uint16_t port,
     *reply_len = 0;
 
     if (echo_is_close(payload, len)) {
-        ct_remove(table, ip, port);              /* повторное закрытие безопасно */
+        ct_remove(table, ip, port);         
         if (reply_size < sizeof ECHO_CLOSED_MSG - 1)
             return ECHO_ERROR;
         memcpy(reply, ECHO_CLOSED_MSG, sizeof ECHO_CLOSED_MSG - 1);
@@ -50,7 +50,7 @@ EchoAction echo_process(ClientTable *table, uint32_t ip, uint16_t port,
     }
     if (!echo_valid_text(payload, len))
         return ECHO_IGNORE;
-    if (reply_size < len + 24)                   /* пробел + число до 20 цифр + запас */
+    if (reply_size < len + 24)                  
         return ECHO_ERROR;
     if (ct_next_number(table, ip, port, &number) < 0)
         return ECHO_ERROR;
