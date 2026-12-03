@@ -78,9 +78,7 @@ static int send_payload(const Client *c, const void *payload, size_t len)
     return ru_send(c->raw_fd, packet, (size_t)total, c->server_ip);
 }
 
-/* Читает один пакет с сырого сокета. Возвращает 1 и заполняет pkt, если пакет — ответ
-   сервера именно нам; 0 — чужой пакет (в том числе наш же запрос, который видит сырой сокет);
-   -1 — ошибка. */
+
 static int receive_reply(const Client *c, unsigned char *buffer, size_t size, RuPacket *pkt)
 {
     ssize_t got = recv(c->raw_fd, buffer, size, 0);
@@ -103,8 +101,7 @@ static long elapsed_ms(const struct timespec *since)
     return (now.tv_sec - since->tv_sec) * 1000 + (now.tv_nsec - since->tv_nsec) / 1000000;
 }
 
-/* Штатное закрытие: отправляем CLOSE и ждём подтверждения. UDP ненадёжен, поэтому
-   до 3 попыток; даже без подтверждения клиент завершается. */
+
 static void close_session(const Client *c, unsigned char *buffer, size_t size)
 {
     for (int attempt = 1; attempt <= CLOSE_ATTEMPTS; attempt++) {
@@ -149,7 +146,7 @@ static int handle_keyboard(const Client *c)
     size_t len;
 
     if (fgets(line, sizeof line, stdin) == NULL)
-        return 0;                                    /* Ctrl+D */
+        return 0;                                
     line[strcspn(line, "\n")] = '\0';
     len = strlen(line);
     if (strcmp(line, "exit") == 0)
