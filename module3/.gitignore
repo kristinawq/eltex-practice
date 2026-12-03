@@ -8,6 +8,9 @@ udp_chat
 chat_server
 chat_client
 udp_sniffer
+echo_server
+echo_client
+taxi
 *.o
 *.a
 *.so
