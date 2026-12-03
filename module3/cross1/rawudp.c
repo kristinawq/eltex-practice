@@ -42,7 +42,6 @@ uint16_t ru_checksum(const void *data, size_t len)
     return fold(sum_words(data, len, 0));
 }
 
-/* Псевдозаголовок: src(4) dst(4) 0 proto(17) длина UDP(2). */
 static uint32_t pseudo_sum(uint32_t src_ip, uint32_t dst_ip, size_t udp_len)
 {
     unsigned char pseudo[12];
@@ -76,7 +75,7 @@ int ru_build_packet(unsigned char *buf, size_t size, uint32_t src_ip, uint32_t d
     buf[0] = (IP_VERSION_4 << 4) | (RU_IP_HEADER_LEN / 4);
     buf[2] = (unsigned char)(total >> 8);
     buf[3] = (unsigned char)total;
-    buf[6] = 0x40;                          /* флаг DF: не фрагментировать */
+    buf[6] = 0x40;                        
     buf[8] = DEFAULT_TTL;
     buf[9] = IPPROTO_UDP;
     memcpy(buf + 12, &src_ip, 4);
@@ -97,7 +96,7 @@ int ru_build_packet(unsigned char *buf, size_t size, uint32_t src_ip, uint32_t d
         memcpy(udp + RU_UDP_HEADER_LEN, payload, len);
     sum = ru_udp_checksum(src_ip, dst_ip, udp, udp_len);
     if (sum == 0)
-        sum = 0xFFFF;                       /* 0 в UDP означает «без контрольной суммы» */
+        sum = 0xFFFF;                   
     udp[6] = (unsigned char)(sum >> 8);
     udp[7] = (unsigned char)sum;
     return (int)total;
@@ -129,7 +128,7 @@ int ru_parse_packet(const unsigned char *buf, size_t len, RuPacket *pkt, int ver
         return RU_PARSE_SKIP;
     frag = (uint16_t)((buf[6] << 8) | buf[7]);
     if ((frag & (IP_FLAG_MF | IP_OFFSET_MASK)) != 0)
-        return RU_PARSE_SKIP;               /* фрагменты не поддерживаются */
+        return RU_PARSE_SKIP;             
 
     udp = buf + ip_len;
     udp_len = (size_t)((udp[4] << 8) | udp[5]);
@@ -138,9 +137,7 @@ int ru_parse_packet(const unsigned char *buf, size_t len, RuPacket *pkt, int ver
     memcpy(&src_ip, buf + 12, 4);
     memcpy(&dst_ip, buf + 16, 4);
     udp_sum = (uint16_t)((udp[6] << 8) | udp[7]);
-    /* Пакеты, которые хост шлёт сам себе (адрес 127.x.x.x или src == dst), ядро не считает
-       полностью: сумма досчитывается «потом» (checksum offload), и в сырой сокет попадает
-       заготовка. Такие пакеты по проводу не ходили, портить их нечему, проверку пропускаем. */
+    
     if (verify_checksum && udp_sum != 0 && !is_local_traffic(src_ip, dst_ip) &&
         ru_udp_checksum(src_ip, dst_ip, udp, udp_len) != 0)
         return RU_PARSE_ERROR;
@@ -182,8 +179,7 @@ int ru_send(int fd, const unsigned char *packet, size_t len, uint32_t dst_ip)
     return (sent < 0 || (size_t)sent != len) ? -1 : 0;
 }
 
-/* Обычный UDP-сокет, который никто не читает: он «занимает» порт и не даёт ядру
-   отвечать ICMP «port unreachable». Буфер приёма делаем минимальным. */
+
 static int make_reserve_socket(void)
 {
     int small = 1;
@@ -230,8 +226,6 @@ int ru_connect_port(uint32_t peer_ip, unsigned short peer_port, unsigned short l
     addr.sin_family = AF_INET;
     addr.sin_port = htons(peer_port);
     addr.sin_addr.s_addr = peer_ip;
-    /* connect() у UDP ничего не отправляет: ядро лишь выбирает маршрут,
-       исходящий адрес и (если порт не задан) свободный порт. */
     if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0)
         goto error;
     if (getsockname(fd, (struct sockaddr *)&addr, &addr_len) < 0)
