@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* FNV-1a по байтам ключа (ip + port). */
 static uint32_t hash_key(uint32_t ip, uint16_t port)
 {
     unsigned char key[6];
@@ -66,8 +65,6 @@ static CtEntry *find(const ClientTable *t, uint32_t ip, uint16_t port)
     return NULL;
 }
 
-/* Удваивает число корзин. Узлы не копируются, а перевешиваются; память нужна только
-   под новый массив, поэтому при неудаче таблица остаётся прежней. */
 static int grow(ClientTable *t)
 {
     size_t new_n = t->nbuckets * 2;
@@ -110,7 +107,7 @@ int ct_next_number(ClientTable *t, uint32_t ip, uint16_t port, unsigned long *nu
             return -1;
         }
         if (t->count + 1 > t->nbuckets / 4 * 3 && grow(t) < 0 && t->count >= t->nbuckets)
-            return -1;                      /* без роста можно жить, пока цепочки короткие */
+            return -1;                  
         e = calloc(1, sizeof *e);
         if (e == NULL)
             return -1;
@@ -132,8 +129,6 @@ int ct_remove(ClientTable *t, uint32_t ip, uint16_t port)
 
     if (t == NULL || t->buckets == NULL)
         return 0;
-    /* link — адрес указателя, ведущего на текущий узел (корзина или поле next предыдущего).
-       Так удаление первого и остальных узлов выглядит одинаково. */
     for (link = &t->buckets[bucket_of(t, ip, port)]; *link != NULL; link = &(*link)->next) {
         if ((*link)->ip == ip && (*link)->port == port) {
             CtEntry *dead = *link;
