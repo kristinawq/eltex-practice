@@ -18,7 +18,6 @@ static void on_signal(int sig)
     stop_requested = 1;
 }
 
-/* sigaction без SA_RESTART: блокирующий poll() прерывается и мы видим флаг. */
 static int install_signals(void)
 {
     struct sigaction sa;
@@ -51,7 +50,7 @@ static int is_unicast(uint32_t ip_net)
 {
     uint32_t ip = ntohl(ip_net);
 
-    return ip != 0 && ip != 0xFFFFFFFFu && (ip >> 28) != 0xE;   /* не 0.0.0.0, не broadcast, не multicast */
+    return ip != 0 && ip != 0xFFFFFFFFu && (ip >> 28) != 0xE;
 }
 
 static void show_text(const char *prefix, const unsigned char *data, size_t len)
@@ -100,7 +99,6 @@ static void handle_packet(int fd, ClientTable *table, const RuPacket *in, unsign
     }
     fflush(stdout);
 
-    /* Ответ: адреса и порты меняются местами. Источник — тот адрес, на который писал клиент. */
     packet_len = ru_build_packet(packet, sizeof packet, in->dst_ip, in->src_ip,
                                  in->dst_port, in->src_port, reply, reply_len);
     if (packet_len < 0 || ru_send(fd, packet, (size_t)packet_len, in->src_ip) < 0)
