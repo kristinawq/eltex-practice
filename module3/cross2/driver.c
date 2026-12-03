@@ -14,7 +14,7 @@ static int arm_timer(int tfd, unsigned seconds)
     struct itimerspec spec;
 
     memset(&spec, 0, sizeof spec);
-    spec.it_value.tv_sec = (time_t)seconds;      /* однократный таймер, it_interval = 0 */
+    spec.it_value.tv_sec = (time_t)seconds;  
     return timerfd_settime(tfd, 0, &spec, NULL);
 }
 
@@ -41,7 +41,7 @@ int driver_run(int fd)
     int tfd;
     int code = 0;
 
-    signal(SIGINT, SIG_IGN);     /* Ctrl+C уходит всей группе; завершением управляет CLI */
+    signal(SIGINT, SIG_IGN);  
     signal(SIGPIPE, SIG_IGN);
     driver_init(&state);
     lb_init(&in);
@@ -56,7 +56,7 @@ int driver_run(int fd)
         FD_ZERO(&rd);
         FD_SET(fd, &rd);
         FD_SET(tfd, &rd);
-        if (select(maxfd + 1, &rd, NULL, NULL, NULL) < 0) {   /* спим без таймаута: будит ядро */
+        if (select(maxfd + 1, &rd, NULL, NULL, NULL) < 0) { 
             if (errno == EINTR)
                 continue;
             code = 1;
@@ -73,7 +73,7 @@ int driver_run(int fd)
             long n = lb_fill(&in, fd);
 
             if (n <= 0)
-                break;               /* CLI закрыл сокет (или упал) — выходим */
+                break;       
             while (lb_next(&in, line, sizeof line)) {
                 if (serve_line(fd, tfd, &state, line) != 0) {
                     code = 1;
