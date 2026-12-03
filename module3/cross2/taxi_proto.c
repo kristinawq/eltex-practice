@@ -59,7 +59,7 @@ void driver_init(DriverState *d)
 
 static long long remaining_seconds(const DriverState *d, long long now_ms)
 {
-    long long left = (d->deadline_ms - now_ms + 999) / 1000;   /* округляем вверх */
+    long long left = (d->deadline_ms - now_ms + 999) / 1000;  
 
     return left < 1 ? 1 : left;
 }
@@ -103,7 +103,7 @@ long lb_fill(LineBuf *lb, int fd)
     ssize_t n;
 
     if (lb->len == sizeof lb->data)
-        lb->len = 0;                     /* строка без '\n' слишком длинная: выбрасываем */
+        lb->len = 0;  
     do {
         n = read(fd, lb->data + lb->len, sizeof lb->data - lb->len);
     } while (n < 0 && errno == EINTR);
