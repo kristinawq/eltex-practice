@@ -15,7 +15,7 @@
 
 typedef struct {
     pid_t pid;
-    int fd;             /* наш конец socketpair; -1 = driver завершился */
+    int fd;     
     LineBuf lb;
 } Driver;
 
@@ -35,7 +35,7 @@ static void install_signals(void)
 
     memset(&sa, 0, sizeof sa);
     sa.sa_handler = on_signal;
-    sigemptyset(&sa.sa_mask);            /* без SA_RESTART: select вернётся с EINTR */
+    sigemptyset(&sa.sa_mask);        
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGTERM, &sa, NULL);
     sigaction(SIGHUP, &sa, NULL);
@@ -85,7 +85,7 @@ static void create_driver(void)
     }
     if (pid == 0) {
         close(sv[0]);
-        for (size_t i = 0; i < driver_count; i++)   /* чужие сокеты driver-у не нужны */
+        for (size_t i = 0; i < driver_count; i++)  
             if (drivers[i].fd >= 0)
                 close(drivers[i].fd);
         _exit(driver_run(sv[1]));
@@ -98,7 +98,6 @@ static void create_driver(void)
     printf("driver создан, pid %d\n", (int)pid);
 }
 
-/* Отправляет запрос и ждёт одну строку ответа. 0 = успех, -1 = driver недоступен. */
 static int request(Driver *d, const char *text, char *reply, size_t size)
 {
     char msg[TAXI_LINE_MAX];
@@ -229,7 +228,6 @@ static int run_command(char *line)
     return 0;
 }
 
-/* Драйвер закрыл сокет сам (убит/упал) — замечаем это через select. */
 static void check_dead_drivers(fd_set *rd)
 {
     for (size_t i = 0; i < driver_count; i++) {
@@ -264,7 +262,7 @@ int main(void)
 
         printf("taxi> ");
         fflush(stdout);
-        for (;;) {                       /* ждём ввод; драйверы тоже в select */
+        for (;;) {                  
             FD_ZERO(&rd);
             FD_SET(STDIN_FILENO, &rd);
             for (size_t i = 0; i < driver_count; i++) {
@@ -286,7 +284,7 @@ int main(void)
         }
         if (quit)
             break;
-        if (lb_fill(&input, STDIN_FILENO) <= 0) {   /* Ctrl+D */
+        if (lb_fill(&input, STDIN_FILENO) <= 0) {  
             quit = 1;
             break;
         }
@@ -297,7 +295,7 @@ int main(void)
     puts(stop_requested ? "\nполучен сигнал, завершаю" : "завершаю");
     for (size_t i = 0; i < driver_count; i++)
         if (drivers[i].fd >= 0)
-            drop_driver(&drivers[i]);     /* close -> EOF -> driver выходит -> waitpid */
+            drop_driver(&drivers[i]);    
     free(drivers);
     return 0;
 }
