@@ -119,9 +119,6 @@ raw=0 scroll=0 num=0 caps=0
 
 ## Скриншоты
 
-### Версия ядра и сборка
-![build](screenshots/01_build.png)
-
 ### Загрузка модуля
 ![insmod](screenshots/02_insmod.png)
 
@@ -134,6 +131,4 @@ raw=0 scroll=0 num=0 caps=0
 ### Проверка ошибок
 ![errors](screenshots/05_errors.png)
 
-### Выгрузка модуля
-![rmmod](screenshots/06_rmmod.png)
 
