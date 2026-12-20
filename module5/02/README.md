@@ -125,6 +125,3 @@ make clean
 ### Выгрузка модуля
 ![rmmod](screenshots/05_rmmod.png)
 
-## Автор
-
-Ivan Ivanov
