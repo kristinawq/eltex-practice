@@ -62,7 +62,7 @@ cat /proc/ipblock
 sudo dmesg | tail -n 3
 ```
 
-Ожидается: `ping` завершается ошибкой `Operation not permitted` и потерей пакетов, счётчик `dropped` в `/proc/ipblock` растёт, в `dmesg` есть `ipblock: dropped packet to 1.1.1.1`.
+ping не получает ответов (100% packet loss), счётчик dropped в /proc/ipblock растёт, в dmesg есть ipblock: dropped packet to 1.1.1.1
 
 Другие адреса не затронуты:
 
